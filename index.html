@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="點一點就能檢查今天的六大類、喝水和蛋白質有沒有達標。by @c2.living">
+<meta property="og:title" content="C² 懶人營養小工具">
+<meta property="og:description" content="點一點就能檢查今天的六大類、喝水和蛋白質有沒有達標。by @c2.living">
+<title>C² 懶人營養小工具</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--ink:#26302c;--mute:#6b7570;--acc:#2f5d50;--onacc:#fff;--soft:#e6efea;--warn:#fff4e5;--warnb:#e0a040;--line:#dde2de}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161b19;--card:#212825;--ink:#e6ece8;--mute:#9aa49f;--acc:#7fbfa8;--onacc:#10201a;--soft:#243a32;--warn:#3a2f1c;--warnb:#d79a3a;--line:#36403b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161b19;--card:#212825;--ink:#e6ece8;--mute:#9aa49f;--acc:#7fbfa8;--onacc:#10201a;--soft:#243a32;--warn:#3a2f1c;--warnb:#d79a3a;--line:#36403b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+.wrap{max-width:520px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:22px;margin:4px 0}
+.sub{color:var(--mute);font-size:14px;margin:0 0 16px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+h2{font-size:16px;margin:0 0 10px;color:var(--acc)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label.chip{display:flex;align-items:center;gap:8px;padding:10px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;font-size:15px}
+label.chip:has(input:checked){border-color:var(--acc);background:var(--soft)}
+input{accent-color:var(--acc);width:18px;height:18px}
+.row{display:flex;gap:16px;font-size:15px}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--acc);color:var(--onacc);font-size:17px;font-weight:bold;cursor:pointer}
+.slot{border-left:4px solid var(--acc);padding:6px 12px;margin-bottom:12px}
+.slot b{font-size:16px}
+.slot .items{font-size:16px;margin:2px 0}
+.slot .why{font-size:13px;color:var(--mute)}
+.tip{background:var(--warn);border-left:4px solid var(--warnb);padding:10px 12px;border-radius:8px;margin-bottom:8px;font-size:14px}
+.tip.ok{background:var(--soft);border-color:var(--acc)}
+.cta{background:var(--acc);color:var(--onacc)}
+.cta h2{color:var(--onacc)}
+.cta p{margin:6px 0;font-size:15px}
+.kw{background:var(--onacc);color:var(--acc);padding:1px 8px;border-radius:6px;font-weight:bold}
+.foot{font-size:12px;color:var(--mute);text-align:center;margin-top:16px}
+.hidden{display:none!important}
+.err{color:#c0392b;font-size:14px;margin:6px 0 0;text-align:center}
+input[type=number]{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--warnb);outline-offset:2px}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tab{flex:1;padding:10px;font-size:15px;background:var(--card);color:var(--acc);border:1.5px solid var(--acc)}
+.tab.on{background:var(--acc);color:var(--onacc)}
+.food{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;gap:8px}
+.food small{color:var(--mute)}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:32px;height:32px;padding:0;font-size:18px;border-radius:8px}
+.step b{min-width:22px;text-align:center}
+.bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin:10px 0}
+.bar div{height:100%;background:var(--acc)}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-bottom:12px}
+.brand{display:flex;flex-direction:column;gap:2px;color:var(--acc);min-width:0}
+.mascot{display:flex;align-items:flex-end;gap:4px;flex-shrink:0}
+.cat{width:84px;height:auto;animation:bob 3s ease-in-out infinite}
+.cat .tail{transform-origin:86px 96px;animation:wag 1.6s ease-in-out infinite}
+.cat .eyes{transform-origin:62px 47px;animation:blink 4s infinite}
+.bubble{background:var(--card);border:1.5px solid var(--acc);border-radius:14px 14px 4px 14px;padding:6px 10px;font-size:13px;max-width:150px;margin-bottom:46px;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:transform .3s}
+.bubble.pop{animation:pop .4s ease}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes wag{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes pop{0%{transform:scale(.8)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.cat,.cat .tail,.cat .eyes,.bubble.pop{animation:none}}
+.brand b{font-size:18px;letter-spacing:.5px}
+.brand span{font-size:13px;color:var(--mute)}
+.warnt{color:var(--warnb);font-weight:bold}
+.big{font-size:22px;font-weight:bold;color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="brand"><b>C² Living</b><span>生活可以懶，精緻不能少</span></div>
+    <div class="mascot">
+      <div class="bubble" id="bubble">今天有好好吃飯嗎？喵～</div>
+      <svg class="cat" viewBox="0 0 120 112" role="img" aria-label="靈芝，虎斑白貓">
+        <path class="tail" d="M86 96 C112 96 116 70 104 58" stroke="#a8825f" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <path class="tail" d="M104 70 l8 -2 M100 84 l8 3" stroke="#6e5238" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="62" cy="88" rx="29" ry="22" fill="#a8825f"/>
+        <path d="M40 80 l8 4 M84 80 l-8 4 M38 92 l8 2 M86 92 l-8 2" stroke="#6e5238" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="62" cy="94" rx="16" ry="17" fill="#fff"/>
+        <ellipse cx="52" cy="108" rx="8" ry="4.5" fill="#fff" stroke="#d9cfc4"/>
+        <ellipse cx="72" cy="108" rx="8" ry="4.5" fill="#fff" stroke="#d9cfc4"/>
+        <path d="M34 40 L38 10 L58 28Z M90 40 L86 10 L66 28Z" fill="#a8825f"/>
+        <path d="M39 32 L41 17 L51 27Z M85 32 L83 17 L73 27Z" fill="#f2b8c0"/>
+        <ellipse cx="62" cy="48" rx="31" ry="26" fill="#a8825f"/>
+        <path d="M62 28 L55 52 L69 52Z" fill="#fff"/>
+        <ellipse cx="62" cy="60" rx="18" ry="12" fill="#fff"/>
+        <path d="M48 28 l3 8 M76 28 l-3 8 M36 46 l7 1 M88 46 l-7 1" stroke="#6e5238" stroke-width="3" stroke-linecap="round"/>
+        <g class="eyes"><ellipse cx="50" cy="47" rx="4.5" ry="5.5" fill="#2b2b2b"/><ellipse cx="74" cy="47" rx="4.5" ry="5.5" fill="#2b2b2b"/><circle cx="51.5" cy="45" r="1.6" fill="#fff"/><circle cx="75.5" cy="45" r="1.6" fill="#fff"/></g>
+        <circle cx="44" cy="57" r="4" fill="#f2b8c0" opacity=".7"/><circle cx="80" cy="57" r="4" fill="#f2b8c0" opacity=".7"/>
+        <path d="M59 56 h6 l-3 3.5z" fill="#e68a9a"/>
+        <path d="M62 59.5 q-3 4 -6.5 2 M62 59.5 q3 4 6.5 2" stroke="#2b2b2b" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <path d="M40 58 l-12 -2 M40 61 l-12 2 M84 58 l12 -2 M84 61 l12 2" stroke="#8a8a8a" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab on" id="tabbtn3" onclick="tab(3)">🥗 餐盤檢查</button>
+    <button class="tab" onclick="tab(1)">💊 吃法時間表</button>
+  </div>
+<div id="t1" class="hidden">
+  <h1>💊 我的保健品吃法時間表</h1>
+  <p class="sub">勾選你目前在吃的，幫你排出一天的吃法。資料不會被儲存。</p>
+
+  <div class="card">
+    <h2>① 你目前在吃哪些？</h2>
+    <div class="grid" id="list"></div>
+  </div>
+
+  <div class="card">
+    <h2>② 有正在服用的藥物嗎？</h2>
+    <div class="row">
+      <label><input type="radio" name="med" value="no" checked> 沒有</label>
+      <label><input type="radio" name="med" value="yes"> 有</label>
+    </div>
+  </div>
+
+  <button onclick="go()">幫我排時間表 ✨</button><p class="err" id="msg1"></p>
+
+  <div id="out" class="hidden" style="margin-top:16px">
+    <div class="card"><h2>🗓️ 你的每日吃法</h2><div id="sched"></div></div>
+    <div class="card"><h2>📌 小提醒</h2><div id="tips"></div></div>
+    <div class="card cta">
+      <h2>💬 想再調整一下？</h2>
+      <p>📸 先截圖存下來，再到 IG 私訊 <span class="kw ig">@你的帳號</span></p>
+      <p>排出來的時間跟你的作息對不上嗎？<b>截圖傳給我</b>，一起幫你調整 ✍️</p>
+      <p>想要存在手機的「吃法時間表桌布」？私訊我 <span class="kw">桌布</span> 就傳給你 📱</p>
+      <p>外食族、輪班、常運動的人，排法會有點不同，歡迎私訊聊聊～</p>
+    </div>
+  </div>
+</div>
+
+<div id="t3">
+  <h1>🥗 今天的餐盤及格了嗎？</h1>
+  <p class="sub">依國健署「每日飲食指南」，用點的就能檢查六大類、喝水和蛋白質。資料不會被儲存。</p>
+  <div class="card">
+    <h2>① 基本資料</h2>
+    <label>體重 <input id="kg3" type="number" inputmode="decimal" placeholder="55" style="width:80px;height:auto;padding:6px"> 公斤</label>
+    <div style="display:grid;gap:6px;margin-top:10px;font-size:15px">
+      <label><input type="radio" name="pr" value="1.1" checked> 一般成人（19–70 歲）</label>
+      <label><input type="radio" name="pr" value="1.2"> 71 歲以上</label>
+      <label><input type="radio" name="pr" value="1.6"> 想增肌</label>
+    </div>
+  </div>
+  <div class="card">
+    <h2>② 今天吃了多少？</h2>
+    <div id="plate"></div>
+  </div>
+  <button onclick="plateCalc()">檢查我的餐盤 ✨</button><p class="err" id="msg3"></p>
+  <div id="p3out" class="hidden" style="margin-top:16px">
+    <div class="card"><h2>📊 檢查結果</h2><div id="p3res"></div></div>
+    <div class="card">
+      <h2>🖐️ 我的餐盤口訣</h2>
+      <p style="margin:0;font-size:15px">每天早晚一杯奶・每餐水果拳頭大・菜比水果多一點・飯跟蔬菜一樣多・豆魚蛋肉一掌心・堅果種子一茶匙</p>
+      <div class="tip ok" style="margin-top:10px">小知識：蛋白質「為肌肉合成的來源之一」，建議平均分配在三餐。</div>
+      <div class="tip">本工具適用 19 歲以上成人；兒童、青少年的需求不同，請參考國健署兒童飲食指南或請教醫師、營養師。建議份量會依年齡、性別和活動量不同，這裡用指南的範圍估算。懷孕、哺乳，或心臟、腎臟疾病等需要限水、限制蛋白質或飲食的人，請依醫師指示。</div>
+    </div>
+    <div class="card cta">
+      <h2>💬 想知道怎麼補？</h2>
+      <p>📸 截圖存下來，到 IG 私訊 <span class="kw ig">@你的帳號</span></p>
+      <p>有幾類還沒達標？<b>截圖傳給我</b>，一起看看三餐可以怎麼調整 🍽️</p>
+      <p>想要快速補蛋白質的懶人早餐靈感？看 <span class="kw ig">@c2.living</span> 的「懶人蛋白飲挑戰」🥤</p>
+      <p id="teaser">👀 下次更新：保健品吃法時間表，教你什麼時候吃、怎麼搭配，敬請期待！</p>
+    </div>
+  </div>
+</div>
+
+</div>
+
+  <p class="foot">本內容為營養素知識分享，不代表任何產品具有醫療效能。<br>正在服藥、懷孕或有慢性疾病者，請先詢問醫師或藥師。本工具適用成人。<br>Made with 💚 by <span class="ig">@c2.living</span></p>
+</div>
+
+<script>
+const IG="@c2.living"; // ← 改成你的 IG 帳號
+const SHOW_SUPP=false; // ← 第一波：false 只顯示餐盤檢查；第二波改成 true 開放保健品時間表
+if(!SHOW_SUPP&&location.hash!=="#all"){document.getElementById("tabs").classList.add("hidden")}else{document.getElementById("teaser").classList.add("hidden")}
+function say(t){const b=document.getElementById("bubble");b.textContent=t;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
+function tab(n){[1,3].forEach(i=>document.getElementById("t"+i).classList.toggle("hidden",i!==n));
+ document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.getAttribute("onclick")==="tab("+n+")"))}
+// 餐盤：[名稱, 單位說明, 下限, 上限(null=多一點也很好), 步進]
+const PL=[["🥛 乳品類","杯（240ml 牛奶，或 2 片起司）",1.5,2,0.5],
+ ["🍎 水果類","份（約 1 個拳頭大）",2,4,1],
+ ["🥬 蔬菜類","碟（煮熟約半碗）",3,null,1],
+ ["🍚 全穀雜糧類","碗（白飯、地瓜、燕麥等）",1.5,4,0.5],
+ ["🥚 豆魚蛋肉類","份（1 顆蛋、1 杯無糖豆漿、3 根手指大小的肉）",3,8,1],
+ ["🥜 油脂與堅果種子類","份堅果（約 1 湯匙，例如杏仁 5 顆）",1,null,1],
+ ["💧 水","杯（約 250ml）",0,null,1]];
+const pq=PL.map(()=>0);
+function drawPlate(){document.getElementById("plate").innerHTML=PL.map((f,i)=>`<div class="food"><span>${f[0]}<br><small>${f[1]}</small></span>
+ <span class="step"><button onclick="pp(${i},-1)">−</button><b>${pq[i]}</b><button onclick="pp(${i},1)">＋</button></span></div>`).join("")}
+function pp(i,d){pq[i]=Math.max(0,Math.round((pq[i]+d*PL[i][4])*10)/10);drawPlate()}
+drawPlate();
+function plateCalc(){
+  msg3.textContent="";
+  const kg=parseFloat(document.getElementById("kg3").value);
+  if(!(kg>20&&kg<250)){msg3.textContent="請先輸入體重喔！";return}
+  const water=Math.round(kg*30/250*2)/2; // 每公斤 30ml，換算成杯
+  let ok=0,h="";
+  PL.forEach((f,i)=>{
+    const lo=i===6?water:f[2],hi=f[3],v=pq[i];
+    const max=(hi||lo)*1.25,pct=Math.min(100,Math.round(v/max*100)),lp=Math.round(lo/max*100);
+    let st,cls;
+    if(v<lo){st=`還差 ${Math.round((lo-v)*10)/10}`;cls=""}else if(hi&&v>hi){st="超過建議範圍";cls=""}else{st="✅ 達標";cls="ok";ok++}
+    const rng=i===6?`建議約 ${water} 杯（體重×30ml）`:`建議 ${lo}${hi?"–"+hi:"以上"}`;
+    h+=`<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:15px"><b>${f[0]}</b><span class="${cls?"":"warnt"}">${v} / ${st}</span></div>
+     <div class="bar" style="position:relative;margin:6px 0 2px"><div style="width:${pct}%"></div><i style="position:absolute;top:0;bottom:0;left:${lp}%;width:2px;background:var(--ink)"></i></div><small class="sub">${rng}</small></div>`});
+  const r=parseFloat(document.querySelector("input[name=pr]:checked").value);
+  const PG=[8,0,1,8,7,0,0]; // 每單位蛋白質克數（依食物代換表估算）
+  const need=Math.round(kg*r),got=Math.round(PL.reduce((s,f,i)=>s+PG[i]*pq[i],0)),gap=need-got;
+  const src=r===1.6?"想增肌的人常用的參考值，通常會搭配運動":"依國人膳食營養素參考攝取量第八版";
+  const pr=`<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><b>🍳 蛋白質估算</b>
+   <p style="margin:6px 0">大約吃了 <span class="big">${got}</span> 克，建議 <span class="big">${need}</span> 克</p>
+   <div class="bar"><div style="width:${Math.min(100,Math.round(got/need*100))}%"></div></div>
+   <p style="margin:6px 0">${gap>0?`還差約 ${gap} 克，大約 ${Math.ceil(gap/7)} 份豆魚蛋肉類（例如 ${Math.ceil(gap/7)} 顆雞蛋）`:"🎉 已達到建議量"}</p>
+   <small class="sub">體重 ${kg} 公斤 × ${r} 克（${src}）。乳品 1 杯約 8 克、全穀 1 碗約 8 克、豆魚蛋肉 1 份約 7 克、蔬菜 1 碟約 1 克。</small></div>`;
+  say(ok===7?"全部達標！靈芝幫你拍拍手 👏":`達標 ${ok} 項，再加油一點點喵～`);
+  document.getElementById("p3res").innerHTML=`<p>七項裡有 <span class="big">${ok}</span> 項達標 ${ok===7?"🎉":""}</p>`+h+pr;
+  const o=document.getElementById("p3out");o.classList.remove("hidden");o.scrollIntoView({behavior:"smooth"});
+}
+document.querySelectorAll(".ig").forEach(e=>e.textContent=IG);
+const S={am:["☀️ 早餐後","水溶性維生素建議白天、飯後吃，比較不容易胃不舒服"],
+ noon:["🍱 午餐後（隨餐）","脂溶性營養素隨餐吃，比較好吸收"],
+ pm:["🌙 晚餐後（隨餐）","鈣、鎂安排在晚上，跟早上的鐵錯開"],
+ any:["💧 隨時","記得搭配足夠的水"],
+ pkg:["📦 依包裝建議時間","不同菌種的建議時間不一樣，請依包裝說明"]};
+// [id, 名稱, 時段, 組別, 含有成分(複方用)]
+const I=[["multi","綜合維他命","noon","單方"],["a","維生素A／β-胡蘿蔔素","noon","單方"],["b","B群","am","單方"],["c","維生素C","am","單方"],
+ ["d","維生素D","noon","單方"],["e","維生素E","noon","單方"],["k","維生素K","noon","單方"],["fol","葉酸","am","單方"],
+ ["ca","鈣","pm","單方"],["fe","鐵","am","單方"],["mg","鎂","pm","單方"],["zn","鋅","noon","單方"],["se","硒","noon","單方"],
+ ["fish","魚油","noon","單方"],["fiber","膳食纖維","any","單方"],["pro","蛋白質","any","單方"],["bio","益生菌","pkg","單方"],
+ ["cad","鈣＋維生素D","pm","複方",["ca","d"]],["folfe","葉酸＋鐵","am","複方",["fol","fe"]],
+ ["ese","維生素E＋硒","noon","複方",["e","se"]],["azn","β-胡蘿蔔素＋鋅","noon","複方",["a","zn"]],
+ ["camg","鈣＋鎂","pm","複方",["ca","mg"]]];
+const chip=g=>I.filter(x=>x[3]===g).map(x=>`<label class="chip"><input type="checkbox" value="${x[0]}">${x[1]}</label>`).join("");
+document.getElementById("list").outerHTML=`<div class="grid" id="list">${chip("單方")}</div>
+ <p style="margin:14px 0 6px;font-weight:bold">常見複方（一顆含多種成分）</p><div class="grid" id="list2">${chip("複方")}</div>
+ <p class="sub" style="margin:8px 0 0">沒看到你的組合？把裡面的成分分別勾起來也可以～</p>`;
+
+function go(){msg1.textContent="";
+  const sel=new Set([...document.querySelectorAll("#list input:checked,#list2 input:checked")].map(i=>i.value));
+  const on=new Set(sel); // on = 展開後的所有成分（提醒用）
+  I.forEach(x=>{if(sel.has(x[0])&&x[4])x[4].forEach(c=>on.add(c))});
+  const med=document.querySelector("input[name=med]:checked").value==="yes";
+  if(!sel.size){msg1.textContent="先勾選至少一項喔！";return}
+  let h="";
+  for(const k in S){
+    const it=I.filter(x=>sel.has(x[0])&&x[2]===k).map(x=>x[1]);
+    if(it.length) h+=`<div class="slot"><b>${S[k][0]}</b><div class="items">${it.join("、")}</div><div class="why">${S[k][1]}</div></div>`;
+  }
+  document.getElementById("sched").innerHTML=h;
+  say("時間表排好囉，記得照時間吃喵～");
+
+  const t=[],n=x=>I.find(i=>i[0]===x)[1];
+  const dup=["a","b","c","d","e","k","fol","ca","fe","mg","zn","se"].filter(x=>on.has(x));
+  // 同一成分出現在兩個以上勾選項目（例：單方鈣＋鈣D複方）
+  const cnt={};I.forEach(x=>{if(sel.has(x[0]))(x[4]||[x[0]]).forEach(c=>cnt[c]=(cnt[c]||0)+1)});
+  const twice=Object.keys(cnt).filter(c=>cnt[c]>1&&I.find(i=>i[0]===c));
+  if(twice.length) t.push(["",`${twice.map(n).join("、")} 在你勾的項目裡出現不只一次，要留意每日總量，可以對照包裝標示。`]);
+  if(sel.has("multi")&&dup.length) t.push(["",`綜合維他命通常也含有 ${dup.map(n).join("、")}，同時吃要留意每日總量，可以對照包裝標示。`]);
+  if(on.has("ca")&&on.has("fe")) t.push(["","鈣跟鐵會互相影響吸收，已幫你錯開（早上鐵、晚上鈣），間隔約 2 小時以上。"]);
+  if(on.has("c")&&on.has("fe")) t.push(["ok","小知識：維生素C 促進鐵的吸收，可以安排在同一餐。"]);
+  if(on.has("d")&&on.has("ca")) t.push(["ok","小知識：維生素D 增進鈣吸收。"]);
+  if(on.has("fe")) t.push(["","鐵空腹吸收較好；如果胃不舒服，維持飯後吃就可以。"]);
+  if(on.has("ca")) t.push(["","碳酸鈣建議隨餐吃；檸檬酸鈣比較不挑時間。"]);
+  if(on.has("k")&&med) t.push(["","維生素K 可能影響抗凝血藥物，請務必先詢問醫師或藥師。"]);
+  if(on.has("bio")) t.push(["","益生菌不要用熱水沖泡，常溫或冷水就好。"]);
+  if(on.has("bio")&&med) t.push(["","如果正在服用抗生素，益生菌建議錯開約 2 小時，詳細請詢問醫師或藥師。"]);
+  if(med) t.push(["","你有在服藥，請先詢問醫師或藥師，確認保健品跟藥物的搭配。"]);
+  if(med&&on.has("fiber")) t.push(["","膳食纖維建議跟藥物錯開時間吃。"]);
+  if(!t.length) t.push(["ok","目前的組合沒有特別要注意的地方，照時間表吃就可以囉！"]);
+  document.getElementById("tips").innerHTML=t.map(x=>`<div class="tip ${x[0]}">${x[1]}</div>`).join("");
+  const o=document.getElementById("out");o.classList.remove("hidden");o.scrollIntoView({behavior:"smooth"});
+}
+</script>
+
+
+</body>
+</html>
